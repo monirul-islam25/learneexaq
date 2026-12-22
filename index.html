@@ -143,8 +143,7 @@ function getQ(){
 }
 function loading(){var b=$("qbox");b.innerHTML='<div class="load"><span class="dot"></span><span class="dot"></span><span class="dot"></span><p>'+U[L].load+'</p></div>'}
 function fail(){var b=$("qbox"),d=U[L];b.innerHTML="";var p=document.createElement("p");p.className="load";p.textContent=(S.lastErr===429?d.busy:d.err);b.appendChild(p);var r=document.createElement("button");r.className="go";r.textContent=d.retry;r.onclick=function(){loadCur()};b.appendChild(r)}
-function prefetch(){S.nx=(S.i+1<S.n)?getQ().catch(function(){return null}):null}
-function loadCur(){
+function prefetch(){S.nx=null}function loadCur(){
  loading();
  var pr=S.nx||getQ();S.nx=null;
  pr.then(function(q){if(!q){return getQ()}return q}).then(function(q){S.cur=q;render();prefetch()}).catch(fail);
