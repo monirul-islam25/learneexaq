@@ -101,13 +101,13 @@ export default async function handler(req, res) {
   const asked = Array.isArray(b.asked) ? b.asked.slice(-20).map((x) => String(x).slice(0, 200)) : [];
 
   const prompt =
-    `Write exactly 10 factually correct multiple-choice quiz questions about: ${topic}. ` +
+    `Write exactly 05 factually correct multiple-choice quiz questions about: ${topic}. ` +
     `Difficulty: ${level}. Write all text in ${lang}. ` +
     `Each question: exactly four different, plausible options. Exactly one is correct. ` +
     `"correctAnswer" must be the correct option copied exactly as written in "options". ` +
     `"answer" is the index (0-3) of that option. ` +
     `"explanation" is 1-3 short sentences explaining why the correct answer is right. ` +
-    `Make all 10 questions different from each other. ` +
+    `Make all 05 questions different from each other. ` +
     `Use plain text only: no markdown and no HTML entities. ` +
     `Do not repeat any of these earlier questions: ${asked.join(" | ") || "none"}.`;
 

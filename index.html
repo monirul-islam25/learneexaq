@@ -160,12 +160,7 @@ function getQ(){
 }
 function loading(){var b=$("qbox");b.innerHTML='<div class="load"><span class="dot"></span><span class="dot"></span><span class="dot"></span><p>'+U[L].load+'</p></div>'}
 function fail(){var b=$("qbox"),d=U[L];b.innerHTML="";var p=document.createElement("p");p.className="load";p.textContent=(S.lastErr===429?d.busy:d.err);b.appendChild(p);var r=document.createElement("button");r.className="go";r.textContent=d.retry;r.onclick=function(){loadCur()};b.appendChild(r)}
-function prefetch(){
-  if((!S.queue || S.queue.length < 2) && !S.fetching){
-    S.fetching = true;
-    fetchBatch().then(function(q){ S.nx = q; S.fetching = false; }).catch(function(){ S.fetching = false; });
-  }
-}
+function prefetch(){}
 function loadCur(){
   loading();
   var pr = S.nx ? Promise.resolve(S.nx) : getQ(); S.nx=null;
