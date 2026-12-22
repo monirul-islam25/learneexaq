@@ -1,5 +1,5 @@
-// LearnexaQ: সার্ভার-কোড (Vercel Serverless Function)
-// API চাবি এখানে থাকে, ব্রাউজারে কখনো যায় না।
+// LearnexaQ: সার্ভার-কোড (Vercel Serverless Function), Google Gemini ব্যবহার করে
+// GEMINI_API_KEY Vercel-এর Environment Variables থেকে আসে, ব্রাউজারে কখনো যায় না।
 
 const LANGS = {
   bn: "Bengali (keep technical terms like HTML in English)",
@@ -9,8 +9,9 @@ const LANGS = {
   ur: "Urdu",
 };
 
-// সহজ রেট-লিমিট: প্রতি IP থেকে ঘণ্টায় সর্বোচ্চ LIMIT টি অনুরোধ।
-// (সার্ভারলেস-এ এটা সম্পূর্ণ নির্ভরযোগ্য নয়, পরে ডেটাবেস দিয়ে পাকা করা হবে)
+const MODEL = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+
+// সহজ রেট-লিমিট: প্রতি IP থেকে ঘণ্টায় সর্বোচ্চ LIMIT টি অনুরোধ
 const LIMIT = Number(process.env.HOURLY_LIMIT || 30);
 const hits = new Map();
 
@@ -22,6 +23,18 @@ function allowed(ip) {
   hits.set(ip, list);
   return true;
 }
+
+// Gemini-কে একই JSON কাঠামো দিতে বাধ্য করার স্কিমা
+const SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    question: { type: "STRING" },
+    options: { type: "ARRAY", items: { type: "STRING" } },
+    answer: { type: "INTEGER" },
+    explanation: { type: "STRING" },
+  },
+  required: ["question", "options", "answer", "explanation"],
+};
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
@@ -41,28 +54,46 @@ export default async function handler(req, res) {
     `Write one multiple-choice quiz question about: ${topic}. ` +
     `Difficulty: ${level}. Write all text in ${lang}. ` +
     `Give exactly four options and exactly one correct answer. ` +
-    `Do not repeat any of these earlier questions: ${asked.join(" | ") || "none"}. ` +
-    `Reply with only JSON in this shape: {"question":string,"options":[string,string,string,string],` +
-    `"answer":index 0-3 of the correct option,"explanation":string of 1-3 short sentences explaining why the correct answer is right}`;
+    `"answer" is the index (0-3) of the correct option. ` +
+    `"explanation" is 1-3 short sentences explaining why the correct answer is right. ` +
+    `Do not repeat any of these earlier questions: ${asked.join(" | ") || "none"}.`;
 
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-api-key": process.env.ANTHROPIC_KEY,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: process.env.MODEL || "claude-haiku-5-5",
-        max_tokens: 600,
-        messages: [{ role: "user", content: prompt }],
-      }),
-    });
-    if (!r.ok) return res.status(502).json({ error: "upstream" });
+    const r = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY,
+        },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.9,
+            maxOutputTokens: 800,
+            responseMimeType: "application/json",
+            responseSchema: SCHEMA,
+          },
+        }),
+      }
+    );
+
+    if (!r.ok) {
+      console.error("Gemini error", r.status, await r.text());
+      return res.status(502).json({ error: "upstream" });
+    }
+
     const d = await r.json();
-    return res.status(200).json({ text: d.content?.[0]?.text || "" });
+    const text = d.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    if (!text) {
+      console.error("Gemini empty response", JSON.stringify(d).slice(0, 500));
+      return res.status(502).json({ error: "empty" });
+    }
+    // আগের মতোই { text: "<JSON string>" } ফেরত যায়, তাই index.html বদলাতে হয় না
+    return res.status(200).json({ text });
   } catch (e) {
+    console.error("Server error", e);
     return res.status(500).json({ error: "server" });
   }
 }
