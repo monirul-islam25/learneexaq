@@ -99,8 +99,8 @@ input,select{font:inherit;width:100%;padding:11px 14px;border-radius:12px;border
 </div>
 
 <script>
-var U={bn:{hero:"আজ কী শিখবেন?",sub:"বিষয় বেছে নিন, প্রশ্নের উত্তর দিন, ভুল হলে কারণ জানুন।",topic:"বিষয়",level:"স্তর",easy:"সহজ",medium:"মাঝারি",hard:"কঠিন",len:"প্রশ্ন সংখ্যা",qlang:"কুইজের ভাষা",start:"শুরু করুন",load:"প্রশ্ন তৈরি হচ্ছে",next:"পরের প্রশ্ন",finish:"ফলাফল দেখুন",ok:"সঠিক!",bad:"ভুল হয়েছে।",why:"ব্যাখ্যা",done:"কুইজ শেষ",again:"আবার খেলুন",home:"হোমে যান",share:"শেয়ার করুন",copied:"কপি হয়েছে",err:"প্রশ্ন আনা যায়নি।",retry:"আবার চেষ্টা",na:"এখন প্রশ্ন আনা যাচ্ছে না। একটু পরে আবার আসুন।",played:"রাউন্ড",acc:"সঠিকের হার",streak:"টানা সঠিক",m1:"দারুণ! আপনি অসাধারণ জানেন।",m2:"ভালো হয়েছে! আরেকটু চর্চায় আরও ভালো হবে।",m3:"চালিয়ে যান, প্রতিবার আরও শিখবেন।",st:"আমি LearnexaQ-তে %t বিষয়ে %n টির মধ্যে %c টি সঠিক করেছি। তুমিও চেষ্টা করো!",by:"তৈরি করেছেন হাফেজ মোহাম্মদ মনিরুল ইসলাম",btn:"English"},
-en:{hero:"What will you learn today?",sub:"Pick a topic, answer the questions and find out why when you miss one.",topic:"Topic",level:"Level",easy:"Easy",medium:"Medium",hard:"Hard",len:"Number of questions",qlang:"Quiz language",start:"Start",load:"Preparing your question",next:"Next question",finish:"See results",ok:"Correct!",bad:"Not quite.",why:"Explanation",done:"Quiz complete",again:"Play again",home:"Back home",share:"Share",copied:"Copied",err:"Could not get a question.",retry:"Try again",na:"Questions are unavailable right now. Please come back soon.",played:"Rounds",acc:"Accuracy",streak:"Best streak",m1:"Excellent! You really know your stuff.",m2:"Nice work! A little more practice will make it even better.",m3:"Keep going, you will learn a bit more every time.",st:"I got %c out of %n on %t in LearnexaQ. Try it yourself!",by:"Made by Hafez Mohammad Monirul Islam",btn:"বাংলা"}};
+var U={bn:{hero:"আজ কী শিখবেন?",sub:"বিষয় বেছে নিন, প্রশ্নের উত্তর দিন, ভুল হলে কারণ জানুন।",topic:"বিষয়",level:"স্তর",easy:"সহজ",medium:"মাঝারি",hard:"কঠিন",len:"প্রশ্ন সংখ্যা",qlang:"কুইজের ভাষা",start:"শুরু করুন",load:"প্রশ্ন তৈরি হচ্ছে",next:"পরের প্রশ্ন",finish:"ফলাফল দেখুন",ok:"সঠিক!",bad:"ভুল হয়েছে।",why:"ব্যাখ্যা",done:"কুইজ শেষ",again:"আবার খেলুন",home:"হোমে যান",share:"শেয়ার করুন",copied:"কপি হয়েছে",err:"প্রশ্ন আনা যায়নি।",busy:"এই মুহূর্তে অনেক অনুরোধ। এক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।",retry:"আবার চেষ্টা",na:"এখন প্রশ্ন আনা যাচ্ছে না। একটু পরে আবার আসুন।",played:"রাউন্ড",acc:"সঠিকের হার",streak:"টানা সঠিক",m1:"দারুণ! আপনি অসাধারণ জানেন।",m2:"ভালো হয়েছে! আরেকটু চর্চায় আরও ভালো হবে।",m3:"চালিয়ে যান, প্রতিবার আরও শিখবেন।",st:"আমি LearnexaQ-তে %t বিষয়ে %n টির মধ্যে %c টি সঠিক করেছি। তুমিও চেষ্টা করো!",by:"তৈরি করেছেন হাফেজ মোহাম্মদ মনিরুল ইসলাম",btn:"English"},
+en:{hero:"What will you learn today?",sub:"Pick a topic, answer the questions and find out why when you miss one.",topic:"Topic",level:"Level",easy:"Easy",medium:"Medium",hard:"Hard",len:"Number of questions",qlang:"Quiz language",start:"Start",load:"Preparing your question",next:"Next question",finish:"See results",ok:"Correct!",bad:"Not quite.",why:"Explanation",done:"Quiz complete",again:"Play again",home:"Back home",share:"Share",copied:"Copied",err:"Could not get a question.",busy:"Too many requests right now. Please wait a minute and try again.",retry:"Try again",na:"Questions are unavailable right now. Please come back soon.",played:"Rounds",acc:"Accuracy",streak:"Best streak",m1:"Excellent! You really know your stuff.",m2:"Nice work! A little more practice will make it even better.",m3:"Keep going, you will learn a bit more every time.",st:"I got %c out of %n on %t in LearnexaQ. Try it yourself!",by:"Made by Hafez Mohammad Monirul Islam",btn:"বাংলা"}};
 var TOP=[["HTML","HTML"],["CSS","CSS"],["JavaScript","JavaScript"],["Computer basics","কম্পিউটার বেসিক"],["General knowledge","সাধারণ জ্ঞান"],["Bangladesh","বাংলাদেশ"],["Science","বিজ্ঞান"],["Math","গণিত"],["English grammar","ইংরেজি ব্যাকরণ"]];
 var L="bn",AI=null,S={},busy=false;
 try{var sv=localStorage.getItem("lq_lang");if(sv==="en"||sv==="bn")L=sv}catch(e){}
@@ -133,16 +133,16 @@ AI=true; // backend: /api/quiz
 
 /* ---------- quiz engine ---------- */
 function getQ(){
- function once(){return fetch("/api/quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topic:S.topic,level:S.lvl,lang:S.ql,asked:S.asked.slice(-20)})})
-  .then(function(x){if(!x.ok)throw new Error("http "+x.status);return x.json()})
+ function once(){S.lastErr=0;return fetch("/api/quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topic:S.topic,level:S.lvl,lang:S.ql,asked:S.asked.slice(-20)})})
+  .then(function(x){if(!x.ok){S.lastErr=x.status;throw new Error("http "+x.status)}return x.json()})
   .then(function(d){return JSON.parse(String(d.text).replace(/```json|```/g,"").trim())})
   .then(function(r){
   if(!r||typeof r.question!=="string"||!Array.isArray(r.options)||r.options.length!==4||!(r.answer>=0&&r.answer<=3))throw new Error("bad");
   S.asked.push(r.question);return r})}
- return once().catch(once);
+ return once().catch(function(e){if(S.lastErr===429)throw e;return once()});
 }
 function loading(){var b=$("qbox");b.innerHTML='<div class="load"><span class="dot"></span><span class="dot"></span><span class="dot"></span><p>'+U[L].load+'</p></div>'}
-function fail(){var b=$("qbox"),d=U[L];b.innerHTML="";var p=document.createElement("p");p.className="load";p.textContent=d.err;b.appendChild(p);var r=document.createElement("button");r.className="go";r.textContent=d.retry;r.onclick=function(){loadCur()};b.appendChild(r)}
+function fail(){var b=$("qbox"),d=U[L];b.innerHTML="";var p=document.createElement("p");p.className="load";p.textContent=(S.lastErr===429?d.busy:d.err);b.appendChild(p);var r=document.createElement("button");r.className="go";r.textContent=d.retry;r.onclick=function(){loadCur()};b.appendChild(r)}
 function prefetch(){S.nx=(S.i+1<S.n)?getQ().catch(function(){return null}):null}
 function loadCur(){
  loading();

@@ -9,10 +9,11 @@ const LANGS = {
   ur: "Urdu",
 };
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+// মডেলের তালিকা: প্রথমটা ব্যস্ত বা অচল হলে পরেরটা চেষ্টা করবে
+const MODELS = ["gemini-3.5-flash", "gemini-3.1-flash-lite"];
 
-// সহজ রেট-লিমিট: প্রতি IP থেকে ঘণ্টায় সর্বোচ্চ LIMIT টি অনুরোধ
-const LIMIT = Number(process.env.HOURLY_LIMIT || 30);
+// প্রতি IP থেকে ঘণ্টায় সর্বোচ্চ LIMIT টি অনুরোধ
+const LIMIT = Number(process.env.HOURLY_LIMIT || 200);
 const hits = new Map();
 
 function allowed(ip) {
@@ -36,8 +37,35 @@ const SCHEMA = {
   required: ["question", "options", "answer", "explanation"],
 };
 
+function callGemini(model, prompt) {
+  return fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-goog-api-key": process.env.GEMINI_API_KEY,
+      },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.9,
+          maxOutputTokens: 2048,
+          responseMimeType: "application/json",
+          responseSchema: SCHEMA,
+        },
+      }),
+    }
+  );
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
+
+  if (!process.env.GEMINI_API_KEY) {
+    console.error("GEMINI_API_KEY is missing");
+    return res.status(500).json({ error: "no_key" });
+  }
 
   const ip = (req.headers["x-forwarded-for"] || "").split(",")[0] || "unknown";
   if (!allowed(ip)) return res.status(429).json({ error: "limit" });
@@ -58,40 +86,37 @@ export default async function handler(req, res) {
     `"explanation" is 1-3 short sentences explaining why the correct answer is right. ` +
     `Do not repeat any of these earlier questions: ${asked.join(" | ") || "none"}.`;
 
+  const list = process.env.GEMINI_MODEL
+    ? [process.env.GEMINI_MODEL, ...MODELS]
+    : MODELS;
+
+  let lastStatus = 0;
   try {
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "x-goog-api-key": process.env.GEMINI_API_KEY,
-        },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.9,
-            maxOutputTokens: 800,
-            responseMimeType: "application/json",
-            responseSchema: SCHEMA,
-          },
-        }),
+    for (const model of list) {
+      const r = await callGemini(model, prompt);
+      lastStatus = r.status;
+
+      // ভুল নাম, ব্যস্ত বা সীমা শেষ হলে পরের মডেল চেষ্টা করুন
+      if ([400, 404, 429, 500, 503].includes(r.status)) {
+        console.error("Gemini problem", model, r.status, await r.text());
+        continue;
       }
-    );
+      if (!r.ok) {
+        console.error("Gemini error", model, r.status, await r.text());
+        return res.status(502).json({ error: "upstream", status: r.status });
+      }
 
-    if (!r.ok) {
-      console.error("Gemini error", r.status, await r.text());
-      return res.status(502).json({ error: "upstream" });
+      const d = await r.json();
+      const text = d.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      if (!text) {
+        console.error("Gemini empty response", model, JSON.stringify(d).slice(0, 500));
+        continue;
+      }
+      return res.status(200).json({ text });
     }
-
-    const d = await r.json();
-    const text = d.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    if (!text) {
-      console.error("Gemini empty response", JSON.stringify(d).slice(0, 500));
-      return res.status(502).json({ error: "empty" });
-    }
-    // আগের মতোই { text: "<JSON string>" } ফেরত যায়, তাই index.html বদলাতে হয় না
-    return res.status(200).json({ text });
+    // সব মডেল ব্যর্থ: ব্যস্ততা বা সীমা হলে 429, নইলে 502
+    const busy = lastStatus === 429 || lastStatus === 503;
+    return res.status(busy ? 429 : 502).json({ error: "no_model", status: lastStatus });
   } catch (e) {
     console.error("Server error", e);
     return res.status(500).json({ error: "server" });
