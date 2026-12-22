@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LearnexaQ</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Sora:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d24;--card:#151841;--ink:#eef0ff;--muted:#a3a8d6;--line:#2a2f66;--brand:#7c6cff;--brand2:#38bdf8;--good:#34d399;--bad:#f87171;--glow:rgba(124,108,255,.28);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3f4ff;--card:#fff;--ink:#15173a;--muted:#585d8f;--line:#dcdffb;--brand:#5b4bff;--brand2:#0ea5e9;--glow:rgba(91,75,255,.14);color-scheme:light}}
+:root[data-theme="light"]{--bg:#f3f4ff;--card:#fff;--ink:#15173a;--muted:#585d8f;--line:#dcdffb;--brand:#5b4bff;--brand2:#0ea5e9;--glow:rgba(91,75,255,.14);color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100dvh;background:radial-gradient(900px 500px at 85% -10%,var(--glow),transparent 60%),radial-gradient(700px 400px at -10% 30%,rgba(56,189,248,.12),transparent 60%),var(--bg);color:var(--ink);font-family:"Hind Siliguri",system-ui,sans-serif;font-size:1.05rem;line-height:1.65}
+.app{max-width:560px;margin:0 auto;padding:20px 18px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.logo{font-family:Sora,"Hind Siliguri",sans-serif;font-weight:800;font-size:1.45rem;letter-spacing:-.02em}
+.logo b{display:inline-grid;place-items:center;width:1.7em;height:1.7em;margin-left:3px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-size:.85em;vertical-align:middle}
+.lang{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 14px;font:inherit;font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
+h1{font-family:Sora,"Hind Siliguri",sans-serif;font-size:clamp(1.8rem,7vw,2.4rem);line-height:1.25;margin:0 0 8px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.lab{display:block;font-weight:600;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip,.seg button{font:inherit;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:5px 14px;cursor:pointer}
+.chip.on,.seg button.on{background:linear-gradient(135deg,var(--brand),var(--brand2));border-color:transparent;color:#fff;font-weight:600}
+input,select{font:inherit;width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.seg{display:flex;gap:8px}.seg button{flex:1;border-radius:12px}
+.go{width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:600;font-size:1.1rem;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));cursor:pointer;box-shadow:0 10px 30px var(--glow)}
+.go:disabled{opacity:.6}
+.ghost{width:100%;margin-top:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;padding:13px;font:inherit;font-weight:600;cursor:pointer}
+.stats{text-align:center;color:var(--muted);margin-top:18px;font-size:.95rem}
+.qtop{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.x{border:0;background:var(--card);color:var(--ink);width:38px;height:38px;border-radius:50%;font-size:1.1rem;cursor:pointer;border:1px solid var(--line)}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .4s}
+.cnt{font-weight:600;min-width:3.2em;text-align:right}
+.q{font-size:1.2rem;font-weight:600;line-height:1.55;margin:0 0 16px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 10px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.opt:hover{border-color:var(--brand)}
+.opt .l{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--bg);font-weight:600;font-size:.9rem;color:var(--muted)}
+.opt.good{border-color:var(--good);background:rgba(52,211,153,.14)}
+.opt.bad{border-color:var(--bad);background:rgba(248,113,113,.14)}
+.opt.good .l{background:var(--good);color:#06281b}.opt.bad .l{background:var(--bad);color:#2b0a0a}
+.ex{margin:16px 0;padding:14px 16px;border-radius:14px;border:1px solid var(--line);border-left:4px solid var(--brand);background:var(--card)}
+.ex b{display:block;margin-bottom:2px}
+.load{text-align:center;color:var(--muted);padding:50px 0}
+.dot{display:inline-block;width:10px;height:10px;margin:0 3px;border-radius:50%;background:var(--brand);animation:b 1s infinite}
+.dot:nth-child(2){animation-delay:.15s}.dot:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1.15)}}
+.ring{width:170px;height:170px;border-radius:50%;margin:10px auto 18px;display:grid;place-items:center;background:conic-gradient(var(--brand) calc(var(--p)*1%),var(--line) 0)}
+.ring div{width:138px;height:138px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-family:Sora,sans-serif;font-weight:800;font-size:2.2rem}
+.center{text-align:center}
+.foot{margin-top:34px;text-align:center;color:var(--muted);font-size:.85rem}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="top"><div class="logo">Learnexa<b>Q</b></div><button class="lang" id="lang" type="button"></button></div>
+
+<main id="home">
+<h1 data-u="hero"></h1>
+<p class="sub" data-u="sub"></p>
+<div class="card">
+<label class="lab" for="topic" data-u="topic"></label>
+<input id="topic" maxlength="60" value="HTML" autocomplete="off">
+<div class="chips" id="chips"></div>
+</div>
+<div class="card"><span class="lab" data-u="level"></span>
+<div class="seg" id="lvl"><button type="button" data-v="easy" data-u="easy"></button><button type="button" data-v="medium" data-u="medium"></button><button type="button" data-v="hard" data-u="hard"></button></div></div>
+<div class="card"><span class="lab" data-u="len"></span>
+<div class="seg" id="len"><button type="button" data-v="5">5</button><button type="button" data-v="10">10</button><button type="button" data-v="15">15</button></div></div>
+<div class="card"><label class="lab" for="ql" data-u="qlang"></label>
+<select id="ql"><option value="bn">বাংলা</option><option value="en">English</option><option value="hi">हिन्दी</option><option value="ar">العربية</option><option value="ur">اردو</option></select></div>
+<button class="go" id="start" type="button" data-u="start"></button>
+<p class="stats" id="stats"></p>
+</main>
+
+<main id="quiz" hidden>
+<div class="qtop"><button class="x" id="exit" type="button" aria-label="Exit">✕</button><div class="bar"><i id="bar"></i></div><div class="cnt" id="cnt"></div></div>
+<div id="qbox" aria-live="polite"></div>
+</main>
+
+<main id="result" hidden class="center">
+<h1 data-u="done"></h1>
+<div class="ring" id="ring"><div id="rs"></div></div>
+<p id="rm" style="font-weight:600"></p>
+<p class="sub" id="rb"></p>
+<button class="go" id="again" type="button" data-u="again"></button>
+<button class="ghost" id="share" type="button" data-u="share"></button>
+<button class="ghost" id="tohome" type="button" data-u="home"></button>
+</main>
+
+<p class="foot" data-u="by"></p>
+</div>
+
+<script>
+var U={bn:{hero:"আজ কী শিখবেন?",sub:"বিষয় বেছে নিন, প্রশ্নের উত্তর দিন, ভুল হলে কারণ জানুন।",topic:"বিষয়",level:"স্তর",easy:"সহজ",medium:"মাঝারি",hard:"কঠিন",len:"প্রশ্ন সংখ্যা",qlang:"কুইজের ভাষা",start:"শুরু করুন",load:"প্রশ্ন তৈরি হচ্ছে",next:"পরের প্রশ্ন",finish:"ফলাফল দেখুন",ok:"সঠিক!",bad:"ভুল হয়েছে।",why:"ব্যাখ্যা",done:"কুইজ শেষ",again:"আবার খেলুন",home:"হোমে যান",share:"শেয়ার করুন",copied:"কপি হয়েছে",err:"প্রশ্ন আনা যায়নি।",retry:"আবার চেষ্টা",na:"এখন প্রশ্ন আনা যাচ্ছে না। একটু পরে আবার আসুন।",played:"রাউন্ড",acc:"সঠিকের হার",streak:"টানা সঠিক",m1:"দারুণ! আপনি অসাধারণ জানেন।",m2:"ভালো হয়েছে! আরেকটু চর্চায় আরও ভালো হবে।",m3:"চালিয়ে যান, প্রতিবার আরও শিখবেন।",st:"আমি LearnexaQ-তে %t বিষয়ে %n টির মধ্যে %c টি সঠিক করেছি। তুমিও চেষ্টা করো!",by:"তৈরি করেছেন হাফেজ মোহাম্মদ মনিরুল ইসলাম",btn:"English"},
+en:{hero:"What will you learn today?",sub:"Pick a topic, answer the questions and find out why when you miss one.",topic:"Topic",level:"Level",easy:"Easy",medium:"Medium",hard:"Hard",len:"Number of questions",qlang:"Quiz language",start:"Start",load:"Preparing your question",next:"Next question",finish:"See results",ok:"Correct!",bad:"Not quite.",why:"Explanation",done:"Quiz complete",again:"Play again",home:"Back home",share:"Share",copied:"Copied",err:"Could not get a question.",retry:"Try again",na:"Questions are unavailable right now. Please come back soon.",played:"Rounds",acc:"Accuracy",streak:"Best streak",m1:"Excellent! You really know your stuff.",m2:"Nice work! A little more practice will make it even better.",m3:"Keep going, you will learn a bit more every time.",st:"I got %c out of %n on %t in LearnexaQ. Try it yourself!",by:"Made by Hafez Mohammad Monirul Islam",btn:"বাংলা"}};
+var TOP=[["HTML","HTML"],["CSS","CSS"],["JavaScript","JavaScript"],["Computer basics","কম্পিউটার বেসিক"],["General knowledge","সাধারণ জ্ঞান"],["Bangladesh","বাংলাদেশ"],["Science","বিজ্ঞান"],["Math","গণিত"],["English grammar","ইংরেজি ব্যাকরণ"]];
+var L="bn",AI=null,S={},busy=false;
+try{var sv=localStorage.getItem("lq_lang");if(sv==="en"||sv==="bn")L=sv}catch(e){}
+function $(i){return document.getElementById(i)}
+function nf(n){return n.toLocaleString(L==="bn"?"bn-BD":"en")}
+function show(id){["home","quiz","result"].forEach(function(x){$(x).hidden=x!==id});window.scrollTo(0,0)}
+function stats(){var s={p:0,c:0,t:0,b:0};try{s=JSON.parse(localStorage.getItem("lq_stats"))||s}catch(e){}return s}
+function saveStats(s){try{localStorage.setItem("lq_stats",JSON.stringify(s))}catch(e){}}
+
+function ui(){
+ var d=U[L];document.documentElement.lang=L;
+ document.querySelectorAll("[data-u]").forEach(function(e){e.textContent=d[e.dataset.u]});
+ $("lang").textContent=d.btn;
+ var ch=$("chips");ch.innerHTML="";
+ TOP.forEach(function(t){var b=document.createElement("button");b.type="button";b.className="chip"+($("topic").value===t[0]?" on":"");b.textContent=L==="bn"?t[1]:t[0];b.onclick=function(){$("topic").value=t[0];ui()};ch.appendChild(b)});
+ var s=stats();
+ $("stats").textContent=s.p?d.played+": "+nf(s.p)+" · "+d.acc+": "+nf(Math.round(s.c/s.t*100))+"% · "+d.streak+": "+nf(s.b):"";
+ if(AI===false)$("start").disabled=true;
+}
+$("lang").onclick=function(){L=L==="bn"?"en":"bn";try{localStorage.setItem("lq_lang",L)}catch(e){}ui()};
+$("topic").oninput=ui;
+S.lvl="easy";S.len="5";
+(function(){var a=document.querySelectorAll("#lvl button"),b=document.querySelectorAll("#len button");
+ a.forEach(function(x){x.onclick=function(){S.lvl=x.dataset.v;a.forEach(function(y){y.classList.toggle("on",y===x)})}});
+ b.forEach(function(x){x.onclick=function(){S.len=x.dataset.v;b.forEach(function(y){y.classList.toggle("on",y===x)})}});
+ a[0].classList.add("on");b[0].classList.add("on");
+})();
+
+AI=true; // backend: /api/quiz
+
+/* ---------- quiz engine ---------- */
+function getQ(){
+ function once(){return fetch("/api/quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topic:S.topic,level:S.lvl,lang:S.ql,asked:S.asked.slice(-20)})})
+  .then(function(x){if(!x.ok)throw new Error("http "+x.status);return x.json()})
+  .then(function(d){return JSON.parse(String(d.text).replace(/```json|```/g,"").trim())})
+  .then(function(r){
+  if(!r||typeof r.question!=="string"||!Array.isArray(r.options)||r.options.length!==4||!(r.answer>=0&&r.answer<=3))throw new Error("bad");
+  S.asked.push(r.question);return r})}
+ return once().catch(once);
+}
+function loading(){var b=$("qbox");b.innerHTML='<div class="load"><span class="dot"></span><span class="dot"></span><span class="dot"></span><p>'+U[L].load+'</p></div>'}
+function fail(){var b=$("qbox"),d=U[L];b.innerHTML="";var p=document.createElement("p");p.className="load";p.textContent=d.err;b.appendChild(p);var r=document.createElement("button");r.className="go";r.textContent=d.retry;r.onclick=function(){loadCur()};b.appendChild(r)}
+function prefetch(){S.nx=(S.i+1<S.n)?getQ().catch(function(){return null}):null}
+function loadCur(){
+ loading();
+ var pr=S.nx||getQ();S.nx=null;
+ pr.then(function(q){if(!q){return getQ()}return q}).then(function(q){S.cur=q;render();prefetch()}).catch(fail);
+}
+function render(){
+ var q=S.cur,d=U[L],box=$("qbox");box.innerHTML="";
+ $("cnt").textContent=nf(S.i+1)+"/"+nf(S.n);$("bar").style.width=(S.i/S.n*100)+"%";
+ var h=document.createElement("p");h.className="q";h.dir="auto";h.textContent=String(q.question);box.appendChild(h);
+ var done=false,btns=[];
+ q.options.forEach(function(t,k){
+  var b=document.createElement("button");b.type="button";b.className="opt";b.dir="auto";
+  var l=document.createElement("span");l.className="l";l.textContent="ABCD"[k];var s=document.createElement("span");s.textContent=String(t);
+  b.appendChild(l);b.appendChild(s);btns.push(b);
+  b.onclick=function(){
+   if(done)return;done=true;var right=k===q.answer;
+   if(right){S.score++;S.streak++;if(S.streak>S.best)S.best=S.streak;b.classList.add("good")}else{S.streak=0;b.classList.add("bad");btns[q.answer].classList.add("good")}
+   var ex=document.createElement("div");ex.className="ex";ex.dir="auto";
+   var t1=document.createElement("b");t1.textContent=(right?d.ok:d.bad)+" "+d.why;var t2=document.createElement("span");t2.textContent=String(q.explanation||"");ex.appendChild(t1);ex.appendChild(t2);box.appendChild(ex);
+   var n=document.createElement("button");n.className="go";n.type="button";n.textContent=(S.i+1>=S.n)?d.finish:d.next;
+   n.onclick=function(){S.i++;if(S.i>=S.n)finish();else loadCur()};box.appendChild(n);
+   $("bar").style.width=((S.i+1)/S.n*100)+"%";n.scrollIntoView({block:"nearest",behavior:"smooth"});
+  };box.appendChild(b);
+ });
+}
+function start(){
+ if(!AI)return;
+ S.topic=($("topic").value||"General knowledge").trim().slice(0,60);S.ql=$("ql").value;S.n=+S.len;
+ S.i=0;S.score=0;S.streak=0;S.best=0;S.asked=[];S.nx=null;
+ show("quiz");loadCur();
+}
+function finish(){
+ var d=U[L],p=Math.round(S.score/S.n*100);
+ var s=stats();s.p++;s.c+=S.score;s.t+=S.n;if(S.best>s.b)s.b=S.best;saveStats(s);
+ $("ring").style.setProperty("--p",p);$("rs").textContent=nf(S.score)+"/"+nf(S.n);
+ $("rm").textContent=p>=80?d.m1:(p>=50?d.m2:d.m3);
+ $("rb").textContent=d.streak+": "+nf(S.best);
+ show("result");
+}
+$("start").onclick=start;$("again").onclick=start;
+$("exit").onclick=function(){S.nx=null;show("home");ui()};
+$("tohome").onclick=function(){show("home");ui()};
+$("share").onclick=function(){
+ var t=U[L].st.replace("%t",S.topic).replace("%n",nf(S.n)).replace("%c",nf(S.score)),b=$("share");
+ function ok(){var o=b.textContent;b.textContent=U[L].copied;setTimeout(function(){b.textContent=U[L].share},1500)}
+ try{if(navigator.share){navigator.share({text:t,url:location.href}).catch(function(){});return}}catch(e){}
+ try{navigator.clipboard.writeText(t+" "+location.href).then(ok)}catch(e){}
+};
+ui();
+</script>
+</body>
+</html>
