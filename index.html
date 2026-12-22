@@ -129,24 +129,47 @@ S.lvl="easy";S.len="5";
  a[0].classList.add("on");b[0].classList.add("on");
 })();
 
-AI=true; // backend: /api/quiz
+AI=true;
 
-/* ---------- quiz engine ---------- */
-function getQ(){
- function once(){S.lastErr=0;return fetch("/api/quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topic:S.topic,level:S.lvl,lang:S.ql,asked:S.asked.slice(-20)})})
+/* ---------- quiz engine - FIXED: 10 ta jomiye rakhe ---------- */
+function parseBatch(d){
+  var r = JSON.parse(String(d.text).replace(/```json|```/g,"").trim());
+  var list = r.questions || (r.question ? [r] : []);
+  var good = [];
+  list.forEach(function(q){
+    if(q && typeof q.question==="string" && Array.isArray(q.options) && q.options.length===4 && q.answer>=0 && q.answer<=3){
+      good.push(q); S.asked.push(q.question);
+    }
+  });
+  return good;
+}
+function fetchBatch(){
+  S.lastErr=0;
+  return fetch("/api/quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topic:S.topic,level:S.lvl,lang:S.ql,asked:S.asked.slice(-30)})})
   .then(function(x){if(!x.ok){S.lastErr=x.status;throw new Error("http "+x.status)}return x.json()})
-  .then(function(d){return JSON.parse(String(d.text).replace(/```json|```/g,"").trim())})
-  .then(function(r){
-  if(!r||typeof r.question!=="string"||!Array.isArray(r.options)||r.options.length!==4||!(r.answer>=0&&r.answer<=3))throw new Error("bad");
-  S.asked.push(r.question);return r})}
- return once().catch(function(e){if(S.lastErr===429)throw e;return once()});
+  .then(function(d){
+    var good = parseBatch(d);
+    if(!good.length) throw new Error("bad");
+    S.queue = S.queue.concat(good.slice(1));
+    return good[0];
+  });
+}
+function getQ(){
+  if(S.queue && S.queue.length) return Promise.resolve(S.queue.shift());
+  return fetchBatch().catch(function(e){ if(S.lastErr===429) throw e; return fetchBatch(); });
 }
 function loading(){var b=$("qbox");b.innerHTML='<div class="load"><span class="dot"></span><span class="dot"></span><span class="dot"></span><p>'+U[L].load+'</p></div>'}
 function fail(){var b=$("qbox"),d=U[L];b.innerHTML="";var p=document.createElement("p");p.className="load";p.textContent=(S.lastErr===429?d.busy:d.err);b.appendChild(p);var r=document.createElement("button");r.className="go";r.textContent=d.retry;r.onclick=function(){loadCur()};b.appendChild(r)}
-function prefetch(){S.nx=null}function loadCur(){
- loading();
- var pr=S.nx||getQ();S.nx=null;
- pr.then(function(q){if(!q){return getQ()}return q}).then(function(q){S.cur=q;render();prefetch()}).catch(fail);
+function prefetch(){
+  if((!S.queue || S.queue.length < 2) && !S.fetching){
+    S.fetching = true;
+    fetchBatch().then(function(q){ S.nx = q; S.fetching = false; }).catch(function(){ S.fetching = false; });
+  }
+}
+function loadCur(){
+  loading();
+  var pr = S.nx ? Promise.resolve(S.nx) : getQ(); S.nx=null;
+  pr.then(function(q){ S.cur=q; render(); prefetch(); }).catch(fail);
 }
 function render(){
  var q=S.cur,d=U[L],box=$("qbox");box.innerHTML="";
@@ -171,7 +194,7 @@ function render(){
 function start(){
  if(!AI)return;
  S.topic=($("topic").value||"General knowledge").trim().slice(0,60);S.ql=$("ql").value;S.n=+S.len;
- S.i=0;S.score=0;S.streak=0;S.best=0;S.asked=[];S.nx=null;
+ S.i=0;S.score=0;S.streak=0;S.best=0;S.asked=[];S.nx=null;S.queue=[];S.fetching=false;
  show("quiz");loadCur();
 }
 function finish(){
@@ -183,7 +206,7 @@ function finish(){
  show("result");
 }
 $("start").onclick=start;$("again").onclick=start;
-$("exit").onclick=function(){S.nx=null;show("home");ui()};
+$("exit").onclick=function(){S.nx=null;S.queue=[];show("home");ui()};
 $("tohome").onclick=function(){show("home");ui()};
 $("share").onclick=function(){
  var t=U[L].st.replace("%t",S.topic).replace("%n",nf(S.n)).replace("%c",nf(S.score)),b=$("share");
